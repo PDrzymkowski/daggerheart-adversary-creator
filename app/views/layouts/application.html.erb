@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html class="overflow-x-hidden">
   <head>
     <title><%= content_for(:title) || t("adversaries.app_title") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -23,10 +23,11 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="bg-dh-parchment font-body text-dh-ink">
+  <body class="bg-dh-parchment font-body text-dh-ink overflow-x-hidden">
     <header class="bg-dh-maroon text-dh-parchment shadow-md">
       <div class="container mx-auto flex items-center justify-between gap-3 px-5 py-4">
-        <h1 class="font-display text-2xl font-bold tracking-wide text-dh-gold"><%= t("adversaries.app_title") %></h1>
+        <%= link_to t("adversaries.app_title"), root_path,
+              class: "cursor-pointer font-display text-2xl font-bold tracking-wide text-dh-gold hover:text-dh-gold-light" %>
         <nav class="flex gap-2 text-sm font-semibold">
           <%= link_to t("adversaries.locale.en"), url_for(request.query_parameters.merge(locale: "en")),
                 class: "cursor-pointer rounded px-2 py-1 #{I18n.locale == :en ? "bg-dh-gold text-dh-maroon" : "text-dh-parchment hover:bg-dh-maroon-light"}" %>
@@ -35,7 +36,7 @@
         </nav>
       </div>
     </header>
-    <main class="container mx-auto flex px-5 py-8">
+    <main class="container mx-auto px-5 py-8">
       <%= yield %>
     </main>
   </body>

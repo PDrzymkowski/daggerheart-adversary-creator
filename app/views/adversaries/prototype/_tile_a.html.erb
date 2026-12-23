@@ -1,0 +1,12 @@
+<%= link_to href, class: "tile" do %>
+  <div class="art"><span class="tier">Poziom <%= adversary.tier %></span><%= render "adversaries/prototype/emblem", type: adversary.adversary_type %></div>
+  <div class="text">
+    <p class="name"><%= adversary.name %></p>
+    <p class="kind"><%= t("adversaries.adversary_types.#{adversary.adversary_type}") %></p>
+    <p class="about"><%= adversary.description %></p>
+    <div class="facts">
+      <span><b><%= adversary.difficulty %></b>Trudność</span><span><b><%= adversary.hp %></b>PW</span><span><b><%= adversary.stress %></b>Stres</span><span><b><%= format("%+d", adversary.atk) %></b>ATK</span>
+    </div>
+  </div>
+  <span class="use"><%= action %></span>
+<% end %>

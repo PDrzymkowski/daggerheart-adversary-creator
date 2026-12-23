@@ -1,0 +1,91 @@
+<%= render layout: "adversaries/prototype/builder_root" do %>
+  <div class="wrap">
+    <div class="top"><%= link_to "Kreator Przeciwników", adversaries_path(variant: "A"), class: "brand" %><%= link_to "Wszystkie karty", adversaries_path(variant: "A") %></div>
+    <div class="bench">
+      <div>
+        <div class="steps">
+          <% %w[Tożsamość Statystyki Atak Cechy].each_with_index do |name, index| %>
+            <button type="button" :class="{ on: step >= <%= index %> }" @click="step = <%= index %>"><%= name %></button>
+          <% end %>
+        </div>
+        <form class="sheet" @submit.prevent="saved = true">
+          <div x-show="step === 0">
+            <h2>Kto to jest?</h2><p class="lead">Nazwa i rola w walce.</p>
+            <div class="fields">
+              <label class="wide">Nazwa<input x-model="name" placeholder="np. Szkielet Wojownik"></label>
+              <div class="wide"><b>Typ</b>
+                <div class="types">
+                  <% Adversary::TYPES.each do |type| %>
+                    <button type="button" :class="{ on: adversary_type === '<%= type %>' }" @click="adversary_type = '<%= type %>'"><%= render "adversaries/prototype/emblem", type: %><%= t("adversaries.adversary_types.#{type}") %></button>
+                  <% end %>
+                </div>
+              </div>
+              <label>Poziom<select x-model.number="tier"><% (1..4).each do |tier| %><option value="<%= tier %>"><%= tier %></option><% end %></select></label>
+              <label>Podtyp<input x-model="type_suffix" placeholder="opcjonalnie"></label>
+              <label class="wide">Opis<textarea rows="2" x-model="description" placeholder="Jak wygląda? Jedno zdanie wystarczy."></textarea></label>
+              <label class="wide">Motywacja i taktyka<input x-model="motives_tactics" placeholder="np. Zasadzka, odwrót"></label>
+            </div>
+          </div>
+          <div x-show="step === 1">
+            <h2>Ile wytrzyma?</h2><p class="lead">Liczby, na które patrzysz w trakcie walki.</p>
+            <div class="fields">
+              <% [ [ "difficulty", "Trudność", "Wynik potrzebny, żeby go trafić" ], [ "hp", "Punkty Wytrzymałości", "Po ich utracie pada" ], [ "stress", "Stres", "Zużywa go na niektóre cechy" ], [ "atk", "Modyfikator ataku", "Dodawany do rzutu na atak" ] ].each do |field, label, hint| %>
+                <div><label for="a-<%= field %>"><%= label %><small><%= hint %></small></label>
+                  <div class="count"><button type="button" aria-label="Mniej" @click="<%= field %>--">−</button><input id="a-<%= field %>" type="number" x-model.number="<%= field %>"><button type="button" aria-label="Więcej" @click="<%= field %>++">+</button></div></div>
+              <% end %>
+              <label>Próg poważny<small>Od tylu obrażeń traci 2 PW</small><input type="number" x-model.number="threshold_major" placeholder="7"></label>
+              <label>Próg krytyczny<small>Od tylu obrażeń traci 3 PW</small><input type="number" x-model.number="threshold_severe" placeholder="12"></label>
+            </div>
+          </div>
+          <div x-show="step === 2">
+            <h2>Czym atakuje?</h2><p class="lead">Jego podstawowy atak.</p>
+            <div class="fields">
+              <label class="wide">Nazwa ataku<input x-model="attack_name" placeholder="np. Szpony"></label>
+              <label class="wide">Zasięg<select x-model="attack_range"><% Adversary::RANGES.each do |range| %><option value="<%= range %>"><%= t("adversaries.ranges.#{range}") %></option><% end %></select></label>
+              <label>Obrażenia<input x-model="attack_damage" placeholder="np. 1k6+2"></label>
+              <label>Typ obrażeń<select x-model="attack_type"><option value="">Bez typu</option><% %w[phy mag phy_mag].each do |type| %><option value="<%= type %>"><%= t("adversaries.damage_types.#{type}") %></option><% end %></select></label>
+            </div>
+          </div>
+          <div x-show="step === 3">
+            <h2>Co go wyróżnia?</h2><p class="lead">Cechy specjalne i doświadczenia.</p>
+            <template x-for="(feature, index) in features" :key="index">
+              <div class="item" x-show="!feature._destroy">
+                <div class="pair"><input aria-label="Nazwa cechy" x-model="feature.name" placeholder="Nazwa cechy"><select aria-label="Rodzaj cechy" x-model="feature.feature_type"><% Feature::TYPES.each do |type| %><option value="<%= type %>"><%= t("adversaries.feature_types.#{type}") %></option><% end %></select><button type="button" class="drop" aria-label="Usuń cechę" @click="removeFeature(index)">×</button></div>
+                <textarea rows="2" aria-label="Opis cechy" x-model="feature.description" placeholder="Co robi?"></textarea>
+              </div>
+            </template>
+            <button type="button" class="add" @click="addFeature()">Dodaj cechę</button>
+            <h3>Doświadczenia</h3>
+            <template x-for="(exp, index) in experiences" :key="index">
+              <div class="pair" style="margin-bottom:8px"><input aria-label="Nazwa doświadczenia" x-model="exp.name" placeholder="Nazwa doświadczenia"><input type="number" min="1" aria-label="Wartość" x-model.number="exp.value" placeholder="+2"><button type="button" class="drop" aria-label="Usuń doświadczenie" @click="removeExperience(index)">×</button></div>
+            </template>
+            <button type="button" class="add" @click="addExperience()">Dodaj doświadczenie</button>
+          </div>
+          <div class="foot">
+            <button type="button" class="btn quiet" :disabled="step === 0" @click="step--">Wstecz</button>
+            <button type="button" class="btn" x-show="step < 3" @click="step++">Dalej</button>
+            <button type="submit" class="btn" x-show="step === 3" x-text="saved ? 'Prototyp nie zapisuje' : 'Utwórz przeciwnika'"></button>
+          </div>
+        </form>
+      </div>
+      <aside class="stage">
+        <article class="big" x-ref="card">
+          <div class="art"><span class="tier" x-text="'Poziom ' + tier"></span>
+            <% Adversary::TYPES.each do |type| %><div x-show="adversary_type === '<%= type %>'"><%= render "adversaries/prototype/emblem", type: %></div><% end %>
+          </div>
+          <div class="text">
+            <p class="name" x-text="name || 'Nazwa przeciwnika'"></p>
+            <p class="kind" x-text="[i18n.adversaryTypes[adversary_type], type_suffix].filter(Boolean).join(' ')"></p>
+            <p x-text="description"></p>
+            <p x-show="motives_tactics"><b>Motywacja i taktyka:</b> <span x-text="motives_tactics"></span></p>
+            <div class="facts"><span><b x-text="difficulty"></b>Trudność</span><span><b x-text="hp"></b>PW</span><span><b x-text="stress"></b>Stres</span><span><b x-text="thresholdLine()"></b>Progi</span></div>
+            <p class="hit"><b x-text="(attack_name || 'Atak') + ' ' + atkLine()"></b><br><span x-text="[rangeLabel(), damageLine()].filter(Boolean).join(', ')"></span></p>
+            <p x-show="experienceLine()"><b>Doświadczenie:</b> <span x-text="experienceLine()"></span></p>
+            <template x-for="(feature, index) in features" :key="index"><p class="trait" x-show="!feature._destroy && feature.name"><b x-text="feature.name + ' (' + featureTypeLabel(feature.feature_type) + '):'"></b> <span x-text="feature.description"></span></p></template>
+          </div>
+        </article>
+        <button type="button" class="btn quiet" @click="downloadPng()">Pobierz PNG</button>
+      </aside>
+    </div>
+  </div>
+<% end %>

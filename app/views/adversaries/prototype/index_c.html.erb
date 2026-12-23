@@ -1,0 +1,35 @@
+<%
+  roles = {
+    "Bruiser" => "Twardy, bije mocno", "Horde" => "Grupa działająca jak jeden", "Leader" => "Wydaje rozkazy i wzywa posiłki",
+    "Minion" => "Słaby sam, groźny w liczbie", "Ranged" => "Groźny z daleka, kruchy z bliska", "Skulk" => "Skrada się i uderza znienacka",
+    "Social" => "Wyzwanie w rozmowie, nie w walce", "Solo" => "Sam przeciw całej drużynie", "Standard" => "Zwykły członek swojej grupy", "Support" => "Wzmacnia swoich, osłabia wrogów"
+  }
+%>
+<div class="wrap">
+  <header class="top"><%= link_to "Kreator Przeciwników", adversaries_path(variant: "C"), class: "title" %><a href="#szablony">Szablony i zapisane</a></header>
+  <div class="ask">
+    <div><h1>Kto stanie na drodze drużyny?</h1><p>Wybierz rolę przeciwnika. Dostaniesz kartę, w której klikasz dowolny tekst i wpisujesz swój.</p></div>
+    <div class="dice"><%= render "adversaries/prototype/die", face: "#ffffff", shade: "#f7e3b0", line: "#21104a", number: 12 %><%= render "adversaries/prototype/die", face: "#3a1f7a", shade: "#21104a", line: "#ffffff", number: 7 %></div>
+  </div>
+</div>
+<div class="roles"><div class="wrap">
+  <div class="grid">
+    <% Adversary::TYPES.each do |type| %>
+      <%= link_to new_adversary_path(variant: "C", type:), class: "role" do %><%= render "adversaries/prototype/emblem", type: %><b><%= t("adversaries.adversary_types.#{type}") %></b><span><%= roles[type] %></span><% end %>
+    <% end %>
+  </div>
+  <%= link_to "Zacznij od pustej karty", new_adversary_path(variant: "C"), class: "btn light" %>
+</div></div>
+<div class="band" id="szablony"><div class="wrap">
+  <% if @adversaries.any? %>
+    <h2>Twoi przeciwnicy</h2>
+    <% @adversaries.each do |adversary| %>
+      <%= link_to edit_adversary_path(adversary), class: "rowline" do %><%= render "adversaries/prototype/emblem", type: adversary.adversary_type %><span><b><%= adversary.name %></b>Poziom <%= adversary.tier %>, <%= t("adversaries.adversary_types.#{adversary.adversary_type}") %></span><span class="about"><%= adversary.description %></span><strong>Edytuj</strong><% end %>
+    <% end %>
+    <br>
+  <% end %>
+  <h2>Albo przerób gotowego</h2>
+  <% @templates.each do |adversary| %>
+    <%= link_to new_adversary_path(template_id: adversary.id, variant: "C"), class: "rowline" do %><%= render "adversaries/prototype/emblem", type: adversary.adversary_type %><span><b><%= adversary.name %></b>Poziom <%= adversary.tier %>, <%= t("adversaries.adversary_types.#{adversary.adversary_type}") %></span><span class="about"><%= adversary.description %></span><strong>Przerób</strong><% end %>
+  <% end %>
+</div></div>

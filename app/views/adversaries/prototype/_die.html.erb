@@ -1,0 +1,13 @@
+<%
+  at = ->(radius, step) { a = Math::PI * (step * 36 - 90) / 180; "#{(100 + radius * Math.cos(a)).round(1)},#{(100 + radius * Math.sin(a)).round(1)}" }
+%>
+<svg class="die" viewBox="0 0 200 200" aria-hidden="true">
+  <polygon fill="<%= shade %>" points="<%= 10.times.map { |i| at.(96, i) }.join(" ") %>"/>
+  <polygon fill="<%= face %>" points="<%= [ at.(96, 8), at.(96, 9), at.(96, 0), at.(56, 0), at.(56, 8) ].join(" ") %>"/>
+  <polygon fill="<%= face %>" points="<%= 5.times.map { |i| at.(56, i * 2) }.join(" ") %>"/>
+  <g stroke="<%= line %>" stroke-width="2.5" fill="none" stroke-linejoin="round">
+    <polygon points="<%= 5.times.map { |i| at.(56, i * 2) }.join(" ") %>"/>
+    <% 5.times do |i| %><polyline points="<%= at.(56, i * 2) %> <%= at.(96, i * 2) %>"/><% end %>
+  </g>
+  <text x="100" y="117" text-anchor="middle" font-size="46" font-weight="900" fill="<%= line %>"><%= number %></text>
+</svg>

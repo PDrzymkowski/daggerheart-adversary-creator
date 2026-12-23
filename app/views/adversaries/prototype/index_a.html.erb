@@ -1,0 +1,36 @@
+<header class="hero">
+  <%= render "adversaries/prototype/creature" %>
+  <div class="wrap">
+    <div class="top"><%= link_to "Kreator Przeciwników", adversaries_path(variant: "A"), class: "brand" %></div>
+    <div class="pitch">
+      <h1>Stwórz przeciwnika do swojej sesji Daggerheart</h1>
+      <p>Wypełnij cztery krótkie kroki, zobacz gotową kartę i pobierz ją jako obraz.</p>
+      <div class="row">
+        <%= link_to "Nowy przeciwnik", new_adversary_path(variant: "A"), class: "btn" %>
+        <a class="btn quiet" href="#szablony">Zobacz szablony</a>
+      </div>
+    </div>
+  </div>
+</header>
+<section id="szablony"><div class="wrap">
+  <h2>Zacznij od gotowej karty</h2>
+  <p>Wybierz szablon i zmień w nim, co chcesz. Oryginał zostaje bez zmian.</p>
+  <div class="cards">
+    <% @templates.each do |adversary| %>
+      <%= render "adversaries/prototype/tile_a", adversary:, href: new_adversary_path(template_id: adversary.id, variant: "A"), action: "Użyj szablonu" %>
+    <% end %>
+  </div>
+</div></section>
+<section><div class="wrap">
+  <h2>Twoi przeciwnicy</h2>
+  <p>Zapisane karty czekają tutaj.</p>
+  <% if @adversaries.empty? %>
+    <div class="empty"><h3>Nie masz jeszcze żadnej karty</h3><%= link_to "Stwórz pierwszą", new_adversary_path(variant: "A"), class: "btn" %></div>
+  <% else %>
+    <div class="cards">
+      <% @adversaries.each do |adversary| %>
+        <%= render "adversaries/prototype/tile_a", adversary:, href: edit_adversary_path(adversary), action: "Edytuj" %>
+      <% end %>
+    </div>
+  <% end %>
+</div></section>

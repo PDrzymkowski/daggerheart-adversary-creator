@@ -1,0 +1,56 @@
+<div class="shell" x-data="{ open: <%= (@adversaries.first || @templates.first)&.id.to_json %>, query: '' }">
+  <aside class="side">
+    <%= link_to "Kreator Przeciwników", adversaries_path(variant: "B"), class: "brand" %>
+    <%= link_to "Nowy przeciwnik", new_adversary_path(variant: "B"), class: "btn" %>
+    <input type="search" aria-label="Szukaj przeciwnika" placeholder="Szukaj po nazwie" x-model="query">
+    <% { "Twoi przeciwnicy" => @adversaries, "Szablony" => @templates }.each do |heading, list| %>
+      <h2><%= heading %></h2>
+      <% if list.empty? %><p class="none">Jeszcze pusto. Zacznij od szablonu.</p><% end %>
+      <% list.each do |adversary| %>
+        <button type="button" class="entry" data-name="<%= adversary.name.downcase %>" x-show="$el.dataset.name.includes(query.toLowerCase())" :class="{ on: open === <%= adversary.id %> }" @click="open = <%= adversary.id %>">
+          <%= render "adversaries/prototype/relief", type: adversary.adversary_type %>
+          <span><b><%= adversary.name %></b><small>Poziom <%= adversary.tier %>, <%= t("adversaries.adversary_types.#{adversary.adversary_type}") %></small></span>
+        </button>
+      <% end %>
+    <% end %>
+  </aside>
+  <main>
+    <% (@adversaries + @templates).each do |adversary| %>
+      <article class="page" x-cloak x-show="open === <%= adversary.id %>">
+        <div class="head">
+          <div>
+            <h1><%= adversary.name %></h1>
+            <p class="kind">Poziom <%= adversary.tier %>, <%= t("adversaries.adversary_types.#{adversary.adversary_type}") %> <%= adversary.type_suffix %></p>
+            <p class="about"><%= adversary.description %></p>
+            <div class="actions">
+              <% if adversary.template? %>
+                <%= link_to "Użyj jako szablonu", new_adversary_path(template_id: adversary.id, variant: "B"), class: "btn" %>
+              <% else %>
+                <%= link_to "Edytuj", edit_adversary_path(adversary), class: "btn" %>
+              <% end %>
+            </div>
+          </div>
+          <%= render "adversaries/prototype/relief", type: adversary.adversary_type %>
+        </div>
+        <dl class="numbers">
+          <% thresholds = [ adversary.threshold_major, adversary.threshold_severe ].compact.join("/").presence || "Brak" %>
+          <% { "Trudność" => adversary.difficulty, "PW" => adversary.hp, "Stres" => adversary.stress, "Progi obrażeń" => thresholds, "ATK" => format("%+d", adversary.atk) }.each do |label, value| %>
+            <div><dt><%= label %></dt><dd><%= value %></dd></div>
+          <% end %>
+        </dl>
+        <div class="cols">
+          <div>
+            <h2>Atak</h2>
+            <p><b><%= adversary.attack_name %></b><br><%= t("adversaries.ranges.#{adversary.attack_range}") %>, <%= adversary.attack_damage %></p>
+            <h3>Motywacja i taktyka</h3><p><%= adversary.motives_tactics %></p>
+            <% if adversary.experiences.present? %><h3>Doświadczenie</h3><% adversary.experiences.each do |experience| %><p><%= experience["name"] %> +<%= experience["value"] %></p><% end %><% end %>
+          </div>
+          <div>
+            <h2>Cechy</h2>
+            <% adversary.features.each do |feature| %><p class="trait"><b><%= feature.name %></b> <i><%= t("adversaries.feature_types.#{feature.feature_type}") %></i><br><%= feature.description %></p><% end %>
+          </div>
+        </div>
+      </article>
+    <% end %>
+  </main>
+</div>

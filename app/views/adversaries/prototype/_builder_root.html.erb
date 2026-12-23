@@ -1,0 +1,18 @@
+<%
+  labels = {
+    tier: t("adversaries.js.tier"),
+    none: t("adversaries.js.none"),
+    adversaryTypes: Adversary::TYPES.index_with { |type| t("adversaries.adversary_types.#{type}") },
+    ranges: Adversary::RANGES.index_with { |range| t("adversaries.ranges.#{range}") },
+    damageTypes: %w[phy mag phy_mag].index_with { |type| t("adversaries.damage_types.#{type}") },
+    featureTypes: Feature::TYPES.index_with { |type| t("adversaries.feature_types.#{type}") }
+  }.to_json
+%>
+<div x-data="{ ...adversaryBuilder(), step: 0, saved: false }"
+  x-init="const picked = new URLSearchParams(location.search).get('type'); if (picked) adversary_type = picked"
+  x-cloak
+  data-adversary="<%= @adversary.to_builder_json %>"
+  data-templates="<%= Adversary.templates_json %>"
+  data-i18n="<%= labels %>">
+  <%= yield %>
+</div>

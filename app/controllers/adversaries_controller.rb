@@ -1,4 +1,6 @@
 class AdversariesController < ApplicationController
+  include VariantPrototype
+
   before_action :set_adversary, only: %i[edit update destroy]
 
   def index

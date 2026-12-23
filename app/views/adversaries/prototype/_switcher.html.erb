@@ -1,0 +1,20 @@
+<%
+  names = VariantPrototype::VARIANTS
+  keys = names.keys
+  at = keys.index(params[:variant])
+  query = request.query_parameters
+  previous_url = url_for(query.merge(variant: keys[at - 1]))
+  next_url = url_for(query.merge(variant: keys[(at + 1) % keys.size]))
+%>
+<nav class="proto-bar" aria-label="Przełącznik prototypów">
+  <%= link_to "←", previous_url, id: "proto-previous", "aria-label": "Poprzedni prototyp" %>
+  <span><%= keys[at] %>: <%= names[keys[at]] %></span>
+  <%= link_to "→", next_url, id: "proto-next", "aria-label": "Następny prototyp" %>
+</nav>
+<script>
+  document.addEventListener("keydown", (event) => {
+    if (event.target.closest("input, textarea, select, [contenteditable]")) return
+    if (event.key === "ArrowLeft") document.getElementById("proto-previous").click()
+    if (event.key === "ArrowRight") document.getElementById("proto-next").click()
+  })
+</script>

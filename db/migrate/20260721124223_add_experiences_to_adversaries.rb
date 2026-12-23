@@ -16,7 +16,7 @@ class AddExperiencesToAdversaries < ActiveRecord::Migration[8.1]
         entry = { "name" => text, "value" => nil }
       end
 
-      adversary.update_column(:experiences, [entry])
+      adversary.update_column(:experiences, [ entry ])
     end
 
     remove_column :adversaries, :experience

@@ -1,6 +1,6 @@
 class Adversary < ApplicationRecord
   TYPES = %w[Bruiser Horde Leader Minion Ranged Skulk Social Solo Standard Support].freeze
-  RANGES = ["Melee", "Very Close", "Close", "Far", "Very Far"].freeze
+  RANGES = [ "Melee", "Very Close", "Close", "Far", "Very Far" ].freeze
 
   has_many :features, -> { order(:position) }, dependent: :destroy, inverse_of: :adversary
   accepts_nested_attributes_for :features, allow_destroy: true, reject_if: :all_blank

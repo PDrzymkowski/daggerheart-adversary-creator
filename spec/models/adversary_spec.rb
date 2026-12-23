@@ -36,7 +36,7 @@ RSpec.describe Adversary, type: :model do
 
   it "requires attack_range to be one of the official ranges" do
     expect(Adversary.new(valid_attrs(attack_range: "Nowhere"))).not_to be_valid
-    expect(Adversary::RANGES).to eq(["Melee", "Very Close", "Close", "Far", "Very Far"])
+    expect(Adversary::RANGES).to eq([ "Melee", "Very Close", "Close", "Far", "Very Far" ])
   end
 
   it "allows a negative atk" do

@@ -52,7 +52,7 @@
     </div>
   </div>
 
-  <div class="dh-panel">
+  <div class="dh-panel-alt">
     <h3 class="dh-panel-heading"><%= t(".section_stats") %></h3>
     <div class="flex flex-wrap gap-3">
       <div class="w-24">
@@ -88,7 +88,7 @@
     </div>
   </div>
 
-  <div class="dh-panel">
+  <div class="dh-panel-alt">
     <h3 class="dh-panel-heading"><%= t(".section_attack") %></h3>
     <div class="flex flex-wrap gap-3">
       <div class="flex-1 min-w-[10rem]">
@@ -126,7 +126,7 @@
     <button type="button" class="dh-btn" @click="addExperience()"><%= t(".add_experience") %></button>
   </div>
 
-  <div class="dh-panel">
+  <div class="dh-panel-alt">
     <h3 class="dh-panel-heading"><%= t(".section_features") %></h3>
     <template x-for="(feature, index) in features" :key="index">
       <div class="border border-dh-ink/20 rounded-md p-3 mb-2" x-show="!feature._destroy">
@@ -151,5 +151,5 @@
     <button type="button" class="dh-btn" @click="addFeature()"><%= t(".add_feature") %></button>
   </div>
 
-  <div><%= f.submit adversary.new_record? ? t(".create_submit") : t(".update_submit"), class: "dh-btn-primary" %></div>
+  <div><%= f.submit adversary.new_record? ? t(".create_submit") : t(".update_submit"), class: "dh-btn-gold" %></div>
 <% end %>

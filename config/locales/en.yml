@@ -1,6 +1,7 @@
 en:
   adversaries:
     app_title: "Daggerheart Adversary Creator"
+    back_to_list: "All Adversaries"
     locale:
       en: "EN"
       pl: "PL"
@@ -34,7 +35,7 @@ en:
       feature_name_placeholder: "Feature name"
       add_feature: "+ Add Feature"
       remove: "×"
-      create_submit: "Create Adversary"
+      create_submit: "Create an Adversary"
       update_submit: "Update Adversary"
       placeholders:
         name: "e.g. Skeletal Knight"
@@ -61,6 +62,9 @@ en:
       features_heading: "FEATURES"
     builder:
       download_png: "Download PNG"
+      hero_heading_line1: "Build Your"
+      hero_heading_line2: "Adversary"
+      hero_tagline: "Craft a Daggerheart adversary stat block, then preview and export it as a card."
     js:
       tier: "Tier"
       none: "None"

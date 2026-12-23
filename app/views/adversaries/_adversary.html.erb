@@ -1,0 +1,57 @@
+<%
+  thresholds = [ adversary.threshold_major, adversary.threshold_severe ]
+  stats = {
+    Adversary.human_attribute_name(:difficulty) => adversary.difficulty,
+    Adversary.human_attribute_name(:hp) => adversary.hp,
+    Adversary.human_attribute_name(:stress) => adversary.stress,
+    t("adversaries.js.thresholds") => thresholds.all? ? thresholds.join("/") : t("adversaries.js.none"),
+    Adversary.human_attribute_name(:atk) => format("%+d", adversary.atk)
+  }
+  damage_type = t("adversaries.damage_types.#{adversary.attack_type}") if adversary.attack_type.present?
+%>
+<article class="adversary-page" x-cloak x-show="open === <%= adversary.id %>">
+  <div class="adversary-header">
+    <div>
+      <h1><%= adversary.name %></h1>
+      <p class="kind"><%= t("adversaries.js.tier") %> <%= adversary.tier %>, <%= t("adversaries.adversary_types.#{adversary.adversary_type}") %> <%= adversary.type_suffix %></p>
+      <p class="adversary-description"><%= adversary.description %></p>
+      <div class="actions">
+        <% if adversary.template? %>
+          <%= link_to t("adversaries.index.use_as_template"), new_adversary_path(template_id: adversary.id), class: "btn" %>
+        <% else %>
+          <%= link_to t("adversaries.index.edit"), edit_adversary_path(adversary), class: "btn" %>
+          <%= button_to t("adversaries.index.delete"), adversary_path(adversary), method: :delete,
+                form: { data: { turbo_confirm: t("adversaries.index.delete_confirm") } }, class: "btn btn-outline" %>
+        <% end %>
+      </div>
+    </div>
+    <%= render "emblem", type: adversary.adversary_type %>
+  </div>
+  <dl class="stat-row">
+    <% stats.each do |label, value| %>
+      <div><dt><%= label %></dt><dd><%= value %></dd></div>
+    <% end %>
+  </dl>
+  <div class="adversary-details">
+    <div>
+      <h2><%= t("adversaries.form.section_attack") %></h2>
+      <p><b><%= adversary.attack_name %></b><br><%= t("adversaries.ranges.#{adversary.attack_range}") %>, <%= adversary.attack_damage %> <%= damage_type %></p>
+      <% if adversary.motives_tactics.present? %>
+        <h3><%= Adversary.human_attribute_name(:motives_tactics) %></h3>
+        <p><%= adversary.motives_tactics %></p>
+      <% end %>
+      <% if adversary.experiences.present? %>
+        <h3><%= t("adversaries.form.section_experiences") %></h3>
+        <% adversary.experiences.each do |experience| %>
+          <p><%= experience["name"] %> +<%= experience["value"] %></p>
+        <% end %>
+      <% end %>
+    </div>
+    <div>
+      <h2><%= t("adversaries.form.section_features") %></h2>
+      <% adversary.features.each do |feature| %>
+        <p class="trait"><b><%= feature.name %></b> <i><%= t("adversaries.feature_types.#{feature.feature_type}") %></i><br><%= feature.description %></p>
+      <% end %>
+    </div>
+  </div>
+</article>

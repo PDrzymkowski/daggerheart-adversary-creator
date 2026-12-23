@@ -1,54 +1,90 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Vollkorn:ital,wght@0,400;0,600;1,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Cormorant+Garamond:ital,wght@0,700;1,600&display=swap");
 @import "tailwindcss";
 
-@theme {
-  --color-dh-maroon: #2a1192;
-  --color-dh-maroon-light: #3fb8c9;
-  --color-dh-gold: #e7c74b;
-  --color-dh-gold-light: #90e1d5;
-  --color-dh-parchment: #ffffff;
-  --color-dh-ink: #292850;
-
-  /* Card-only palette: kept as the original Daggerheart parchment/maroon look,
-     independent of the site-wide violet/teal/gold theme above. */
-  --color-card-parchment: #f5f1e6;
-  --color-card-maroon: #3a0d10;
-  --color-card-ink: #2a2118;
-
-  --font-display: "Cinzel", serif;
-  --font-body: "Vollkorn", serif;
+@theme static {
+  --color-void: #0c0814;
+  --color-soot: #15101f;
+  --color-slate: #1f182d;
+  --color-edge: #3b3050;
+  --color-bone: #ece6f2;
+  --color-ash: #b3a8c4;
+  --color-brass: #c99a4a;
+  --color-glint: #e8c27a;
 }
 
 @layer components {
-  .dh-input {
-    @apply w-full rounded-md border border-dh-ink/25 bg-white px-3 py-1.5 text-dh-ink shadow-sm transition-colors;
-    @apply focus:border-dh-gold focus:outline-none focus:ring-2 focus:ring-dh-gold/40;
-  }
+  html { color-scheme: dark; background: var(--color-void); }
+  body { margin: 0; overflow-x: clip; background: var(--color-void); color: var(--color-bone); font: 17px/1.55 "Alegreya Sans", sans-serif; }
+  button, select { cursor: pointer; }
+  h1, h2, h3, .brand { font-family: "Cormorant Garamond", serif; font-weight: 700; line-height: 1.05; }
+  .relief { display: block; width: 100%; height: auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 24px; border: 1px solid #f0d08e; border-radius: 2px; background: linear-gradient(#d9ad5f, #a97a30); color: #1a1006; font-weight: 800; box-shadow: 0 2px 10px #000a; }
+  .btn:hover { background: linear-gradient(#ebc47c, #bd8c3d); }
+  .btn-outline { background: #0006; color: var(--color-glint); border-color: var(--color-brass); } .btn-outline:hover { background: #c99a4a22; }
+  .brand { display: block; color: var(--color-glint); font-size: 28px; margin: 0 8px 22px; }
+  .kind { font-weight: 700; font-size: 19px; color: var(--color-glint); }
+  .adversary-description { font: italic 600 23px/1.35 "Cormorant Garamond", serif; }
 
-  .dh-btn {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-md border border-dh-ink/20 px-4 py-2 font-semibold text-dh-ink transition-colors;
-    @apply hover:bg-dh-ink/5 active:bg-dh-ink/10;
-  }
+  .browser { display: grid; grid-template-columns: 320px minmax(0, 1fr); min-height: 100vh; }
+  .sidebar { background: linear-gradient(90deg, var(--color-soot), #100b19); border-right: 1px solid var(--color-edge); padding: 24px 16px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .sidebar .btn { width: 100%; }
+  .sidebar input { width: 100%; min-height: 44px; margin-top: 12px; padding: 0 14px; border-radius: 2px; border: 1px solid #6d5d8c; background: var(--color-void); }
+  .sidebar input::placeholder { color: var(--color-ash); }
+  .sidebar h2 { font-size: 22px; margin: 26px 8px 8px; color: var(--color-ash); }
+  .sidebar p.empty { margin: 0 8px; color: var(--color-ash); font-size: 15px; }
+  .entry { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 1px solid transparent; border-radius: 2px; background: none; text-align: left; line-height: 1.2; }
+  .entry b { display: block; font-size: 18px; } .entry small { color: var(--color-ash); font-size: 14px; }
+  .entry:hover { background: var(--color-slate); }
+  .entry.selected { background: #2a2040; border-color: var(--color-brass); } .entry.selected b { color: var(--color-glint); }
 
-  .dh-btn-primary {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-md border border-dh-maroon bg-dh-maroon px-4 py-2 font-semibold text-dh-parchment transition-colors;
-    @apply hover:bg-dh-maroon-light active:bg-dh-maroon;
-  }
+  .adversary-page { min-height: 100vh; }
+  .adversary-header { display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 27vw, 380px); gap: 40px; align-items: center; min-height: 460px; padding: 44px clamp(20px, 5vw, 76px); background: linear-gradient(#0c081400 62%, var(--color-void)), linear-gradient(90deg, #0c0814d9, #0c081400 65%), url("stone.webp") center / cover; }
+  .adversary-header h1 { font-size: clamp(44px, 6vw, 82px); text-shadow: 0 3px 18px #000; margin-bottom: 10px; }
+  .adversary-header .adversary-description { margin-top: 14px; max-width: 32em; text-shadow: 0 1px 8px #000; }
+  .adversary-header .relief { filter: drop-shadow(0 22px 26px #000c); }
+  .actions { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--color-soot); border-block: 1px solid var(--color-brass); margin: 0; }
+  .stat-row div { padding: 16px 10px; text-align: center; } .stat-row div + div { border-left: 1px solid var(--color-edge); }
+  .stat-row dt { color: var(--color-ash); font-size: 15px; } .stat-row dd { font: 700 40px/1.1 "Cormorant Garamond", serif; font-variant-numeric: lining-nums; color: var(--color-glint); }
+  .adversary-page > .stat-row, .adversary-details { margin-inline: clamp(20px, 5vw, 76px); }
+  .adversary-details { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; padding-block: 38px 60px; }
+  .adversary-details h2 { font-size: 32px; margin-bottom: 12px; } .adversary-details h3 { font-size: 22px; margin-top: 22px; color: var(--color-ash); }
+  .trait { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--color-edge); max-width: 68ch; } .trait b { font-size: 19px; } .trait i { color: var(--color-glint); }
 
-  .dh-btn-gold {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-md border border-dh-gold bg-dh-gold px-4 py-2 font-semibold text-dh-ink transition;
-    @apply hover:brightness-95 active:brightness-90;
-  }
-
-  .dh-panel {
-    @apply rounded-lg border border-dh-ink/10 bg-white/60 p-4 shadow-sm;
-  }
-
-  .dh-panel-alt {
-    @apply rounded-lg border border-dh-ink/10 bg-dh-gold-light/10 p-4 shadow-sm;
-  }
-
-  .dh-panel-heading {
-    @apply font-display text-lg font-bold text-dh-maroon mb-3 pb-1 border-b-2 border-dh-gold inline-block;
+  .builder { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(0, 450px); min-height: 100vh; }
+  .sidebar a.section-link { display: block; padding: 11px 12px; font-weight: 700; } .sidebar a.section-link:hover { background: var(--color-slate); color: var(--color-glint); }
+  .builder form { padding: 34px clamp(18px, 3vw, 44px); }
+  .builder form h1 { font-size: 48px; margin-bottom: 20px; }
+  fieldset { border: 0; border-top: 1px solid var(--color-brass); padding: 20px 0 32px; margin: 0; scroll-margin-top: 16px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  fieldset h2 { grid-column: 1 / -1; font-size: 30px; }
+  .s12 { grid-column: span 12; } .s6 { grid-column: span 6; } .s4 { grid-column: span 4; }
+  label { font-weight: 700; font-size: 16px; }
+  .builder form :is(input, select, textarea) { display: block; width: 100%; min-height: 46px; padding: 9px 12px; border: 1px solid #6d5d8c; border-radius: 2px; background: var(--color-soot); color: var(--color-bone); font-weight: 500; }
+  .builder form :is(input, textarea)::placeholder { color: #968aa9; }
+  .builder form :is(input, select, textarea):focus { border-color: var(--color-glint); outline: 2px solid #c99a4a88; background: var(--color-slate); }
+  .entry-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 44px; gap: 8px; } .entry-row button { border: 0; background: none; font-size: 24px; color: var(--color-ash); } .entry-row button:hover { color: var(--color-glint); }
+  .entry-row + textarea { margin-top: 8px; }
+  .add-row { grid-column: 1 / -1; justify-self: start; border: 0; background: none; min-height: 44px; padding: 0; font-weight: 800; color: var(--color-glint); text-decoration: underline; text-underline-offset: 4px; }
+  .preview { background: var(--color-soot); border-left: 1px solid var(--color-edge); padding: 34px 24px; }
+  .preview .preview-body { position: sticky; top: 34px; }
+  .stat-card { border: 1px solid var(--color-brass); padding: 22px; font-size: 16px; line-height: 1.45; background: linear-gradient(#0c081455, #0c0814e6 45%), url("stone.webp") 80% 0 / 1100px auto var(--color-void); box-shadow: 0 14px 34px #000a; }
+  .stat-card-title { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; } .stat-card-title .relief { width: 124px; }
+  .stat-card h2 { font-size: 36px; overflow-wrap: anywhere; } .stat-card .adversary-description { font-size: 20px; }
+  .stat-card .stat-row { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 16px; background: #0c0814b0; } .stat-card .stat-row div { padding: 9px 2px; } .stat-card .stat-row dd { font-size: 28px; } .stat-card .stat-row dt { font-size: 13px; }
+  .stat-card p + p { margin-top: 8px; } .stat-card h3 { margin-block: 16px 6px; font-size: 25px; color: var(--color-glint); } .stat-card i { color: var(--color-glint); }
+  .preview .btn { margin-top: 18px; width: 100%; }
+  :focus-visible { outline: 2px solid var(--color-glint); outline-offset: 2px; }
+  [x-cloak] { display: none !important; }
+  .locales { display: flex; gap: 4px; margin: 22px 8px 0; }
+  .locales a { padding: 8px 12px; font-weight: 700; color: var(--color-ash); }
+  .locales a:hover, .locales a.current { color: var(--color-glint); }
+  .locales a.current { border-bottom: 2px solid var(--color-brass); }
+  .form-errors { border: 1px solid #d9756b; background: #3a1418; color: #ffd9d4; padding: 12px 16px; margin-bottom: 20px; }
+  @media (max-width: 1180px) { .builder { grid-template-columns: minmax(0, 1fr); } .builder .sidebar { position: static; height: auto; } .builder nav { display: flex; overflow-x: auto; } .builder nav a { flex: none; } }
+  @media (max-width: 860px) {
+    .browser, .adversary-details { grid-template-columns: minmax(0, 1fr); } .browser .sidebar { position: static; height: auto; } .adversary-details { gap: 28px; }
+    .adversary-header { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 20px; } .adversary-header > .relief { width: 190px; order: -1; }
+    .stat-row dd { font-size: 27px; } .stat-row dt { font-size: 13px; }
+    .s4 { grid-column: span 6; }
   }
 }

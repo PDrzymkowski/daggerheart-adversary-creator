@@ -9,27 +9,29 @@
     featureTypes: Feature::TYPES.index_with { |type| t("adversaries.feature_types.#{type}") },
   }.to_json
 %>
-<div class="relative left-1/2 w-screen -ml-[50vw] bg-gradient-to-r from-dh-ink to-dh-maroon text-dh-parchment">
-  <div class="max-w-6xl mx-auto px-5 py-12">
-    <h2 class="font-display text-3xl sm:text-4xl font-bold leading-tight">
-      <span class="text-dh-parchment"><%= t(".hero_heading_line1") %></span>
-      <span class="text-dh-gold"><%= t(".hero_heading_line2") %></span>
-    </h2>
-    <p class="mt-2 text-sm italic text-dh-parchment/80 max-w-xl"><%= t(".hero_tagline") %></p>
-  </div>
-</div>
 <div
   x-data="adversaryBuilder()"
+  x-cloak
   data-adversary="<%= @adversary.to_builder_json %>"
   data-templates="<%= Adversary.templates_json %>"
   data-i18n="<%= builder_i18n %>"
-  class="max-w-6xl mx-auto mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2"
+  class="builder"
 >
-  <div><%= render "form", adversary: @adversary %></div>
-  <div class="lg:sticky lg:top-6 lg:self-start">
-    <button type="button" @click="downloadPng()" class="dh-btn-gold mb-3">
-      <%= t(".download_png") %>
-    </button>
-    <%= render "card", adversary: @adversary %>
-  </div>
+  <aside class="sidebar">
+    <%= link_to t("adversaries.app_title"), root_path, class: "brand" %>
+    <nav>
+      <% %w[identity stats attack experiences features].each do |section| %>
+        <a class="section-link" href="#<%= section %>"><%= t("adversaries.form.section_#{section}") %></a>
+      <% end %>
+      <%= link_to t("adversaries.back_to_list"), adversaries_path, class: "section-link" %>
+    </nav>
+    <%= render "locales" %>
+  </aside>
+  <%= render "form", adversary: @adversary %>
+  <aside class="preview">
+    <div class="preview-body">
+      <%= render "card" %>
+      <button type="button" @click="downloadPng()" class="btn btn-outline"><%= t(".download_png") %></button>
+    </div>
+  </aside>
 </div>

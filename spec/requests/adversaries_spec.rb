@@ -17,6 +17,19 @@ RSpec.describe "Adversaries", type: :request do
     expect(response).to have_http_status(:ok)
   end
 
+  it "offers editing and deleting only for saved adversaries, and copying only for templates" do
+    saved = Adversary.create!(valid_params[:adversary])
+    template = Adversary.create!(valid_params[:adversary].merge(template: true))
+
+    get adversaries_path
+
+    page = Nokogiri::HTML(response.body)
+    expect(page.css("a[href='#{edit_adversary_path(saved)}'], form[action='#{adversary_path(saved)}']").size).to eq(2)
+    expect(page.css("a[href='#{new_adversary_path(template_id: template.id)}']").size).to eq(1)
+    expect(page.css("a[href='#{edit_adversary_path(template)}'], form[action='#{adversary_path(template)}']")).to be_empty
+    expect(page.css("a[href='#{new_adversary_path(template_id: saved.id)}']")).to be_empty
+  end
+
   it "GET /adversaries/new succeeds" do
     get new_adversary_path
     expect(response).to have_http_status(:ok)

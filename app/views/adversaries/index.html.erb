@@ -1,32 +1,28 @@
-<div class="max-w-4xl mx-auto p-6">
-  <div class="flex justify-between items-center mb-6">
-    <h1 class="text-2xl font-bold"><%= t(".heading") %></h1>
-    <%= link_to t(".new_adversary"), new_adversary_path, class: "dh-btn-primary" %>
-  </div>
-
-  <h2 class="text-xl font-bold mb-2"><%= t(".templates_heading") %></h2>
-  <ul class="mb-6 space-y-1">
-    <% @templates.each do |template| %>
-      <li>
-        <%= link_to t(".use_as_template"), new_adversary_path(template_id: template.id), class: "text-dh-maroon underline cursor-pointer" %>
-        &mdash; <%= template.name %> (<%= t("adversaries.js.tier") %> <%= template.tier %> <%= t("adversaries.adversary_types.#{template.adversary_type}") %>)
-      </li>
+<div class="browser" x-data="{ open: <%= (@adversaries.first || @templates.first)&.id.to_json %>, query: '' }">
+  <aside class="sidebar">
+    <%= link_to t("adversaries.app_title"), root_path, class: "brand" %>
+    <%= link_to t(".new_adversary"), new_adversary_path, class: "btn" %>
+    <input type="search" aria-label="<%= t(".search") %>" placeholder="<%= t(".search") %>" x-model="query">
+    <% { t(".your_adversaries_heading") => @adversaries, t(".templates_heading") => @templates }.each do |heading, adversaries| %>
+      <h2><%= heading %></h2>
+      <% if adversaries.empty? %>
+        <p class="empty"><%= t(".empty") %></p>
+      <% end %>
+      <% adversaries.each do |adversary| %>
+        <button type="button" class="entry" data-name="<%= adversary.name.downcase %>"
+          x-show="$el.dataset.name.includes(query.toLowerCase())"
+          :class="{ selected: open === <%= adversary.id %> }" @click="open = <%= adversary.id %>">
+          <%= render "emblem", type: adversary.adversary_type %>
+          <span>
+            <b><%= adversary.name %></b>
+            <small><%= t("adversaries.js.tier") %> <%= adversary.tier %>, <%= t("adversaries.adversary_types.#{adversary.adversary_type}") %></small>
+          </span>
+        </button>
+      <% end %>
     <% end %>
-  </ul>
-
-  <h2 class="text-xl font-bold mb-2"><%= t(".your_adversaries_heading") %></h2>
-  <% if @adversaries.empty? %>
-    <p class="text-stone-500"><%= t(".empty") %></p>
-  <% end %>
-  <ul class="space-y-1">
-    <% @adversaries.each do |adversary| %>
-      <li class="flex gap-3 items-center">
-        <span class="flex-1"><%= adversary.name %> (<%= t("adversaries.js.tier") %> <%= adversary.tier %> <%= t("adversaries.adversary_types.#{adversary.adversary_type}") %>)</span>
-        <%= link_to t(".edit"), edit_adversary_path(adversary), class: "text-dh-maroon underline cursor-pointer" %>
-        <%= button_to t(".delete"), adversary_path(adversary), method: :delete,
-              form: { data: { turbo_confirm: t(".delete_confirm") } },
-              class: "cursor-pointer text-red-700 underline bg-transparent p-0 font-inherit" %>
-      </li>
-    <% end %>
-  </ul>
+    <%= render "locales" %>
+  </aside>
+  <main>
+    <%= render partial: "adversary", collection: @adversaries + @templates %>
+  </main>
 </div>

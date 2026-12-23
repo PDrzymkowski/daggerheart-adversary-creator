@@ -2,8 +2,8 @@ class AdversariesController < ApplicationController
   before_action :set_adversary, only: %i[edit update destroy]
 
   def index
-    @templates = Adversary.where(template: true).order(:tier, :name)
-    @adversaries = Adversary.where(template: false).order(created_at: :desc)
+    @templates = Adversary.includes(:features).where(template: true).order(:tier, :name)
+    @adversaries = Adversary.includes(:features).where(template: false).order(created_at: :desc)
   end
 
   def new

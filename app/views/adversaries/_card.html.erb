@@ -1,31 +1,27 @@
-<div x-ref="card" class="bg-card-parchment border-4 border-double border-card-maroon rounded-lg p-8 shadow-xl font-body text-card-ink">
-  <h2 class="font-display text-2xl font-bold tracking-wide text-card-maroon" x-text="name || i18n.namePlaceholder"></h2>
-  <p class="italic font-semibold" x-text="typeLine()"></p>
-  <p class="italic mt-2" x-text="description"></p>
-  <p class="mt-1"><span class="font-bold"><%= t(".motives_tactics_label") %></span> <span x-text="motives_tactics"></span></p>
-
-  <div class="border-t-2 border-b-2 border-card-maroon my-4 py-3 text-sm space-y-1">
-    <p>
-      <span class="font-bold"><%= t(".difficulty_label") %></span> <span x-text="difficulty"></span> |
-      <span class="font-bold"><%= t(".hp_label") %></span> <span x-text="hp"></span> |
-      <span class="font-bold"><%= t(".stress_label") %></span> <span x-text="stress"></span>
-    </p>
-    <p>
-      <span class="font-bold"><%= t(".thresholds_label") %></span> <span x-text="thresholdLine()"></span>
-    </p>
-    <p>
-      <span class="font-bold"><%= t(".atk_label") %></span> <span x-text="atkLine()"></span> |
-      <span x-text="attack_name"></span>: <span x-text="rangeLabel()"></span> | <span x-text="damageLine()"></span>
-    </p>
+<article class="stat-card" x-ref="card">
+  <div class="stat-card-title">
+    <% Adversary::TYPES.each do |type| %>
+      <div x-show="adversary_type === '<%= type %>'"><%= render "emblem", type: %></div>
+    <% end %>
+    <div>
+      <h2 x-text="name || i18n.namePlaceholder"></h2>
+      <p class="kind" x-text="typeLine()"></p>
+    </div>
   </div>
-
-  <p class="text-sm" x-show="experienceLine()"><span class="font-bold"><%= t(".experience_label") %></span> <span x-text="experienceLine()"></span></p>
-
-  <h3 class="font-display text-xl font-bold mt-4 text-card-maroon"><%= t(".features_heading") %></h3>
+  <p class="adversary-description" x-text="description"></p>
+  <p x-show="motives_tactics"><b><%= t(".motives_tactics_label") %></b> <span x-text="motives_tactics"></span></p>
+  <dl class="stat-row">
+    <div><dt><%= Adversary.human_attribute_name(:difficulty) %></dt><dd x-text="difficulty"></dd></div>
+    <div><dt><%= Adversary.human_attribute_name(:hp) %></dt><dd x-text="hp"></dd></div>
+    <div><dt><%= Adversary.human_attribute_name(:stress) %></dt><dd x-text="stress"></dd></div>
+    <div><dt><%= t("adversaries.js.thresholds") %></dt><dd x-text="thresholdLine()"></dd></div>
+  </dl>
+  <p><b x-text="(attack_name || '<%= j t(".attack_placeholder") %>') + ' ' + atkLine()"></b> <span x-text="[rangeLabel(), damageLine()].filter(Boolean).join(', ')"></span></p>
+  <p x-show="experienceLine()"><b><%= t(".experience_label") %></b> <span x-text="experienceLine()"></span></p>
+  <h3><%= t(".features_heading") %></h3>
   <template x-for="(feature, index) in features">
-    <p class="text-sm mt-2" x-show="!feature._destroy">
-      <span class="italic font-bold" x-text="feature.name + ' - ' + featureTypeLabel(feature.feature_type) + ':'"></span>
-      <span x-text="' ' + feature.description"></span>
+    <p x-show="!feature._destroy && feature.name">
+      <b x-text="feature.name"></b> <i x-text="featureTypeLabel(feature.feature_type)"></i><br><span x-text="feature.description"></span>
     </p>
   </template>
-</div>
+</article>

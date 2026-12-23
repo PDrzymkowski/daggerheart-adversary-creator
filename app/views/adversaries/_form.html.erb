@@ -1,155 +1,123 @@
-<%= form_with model: adversary, class: "space-y-6" do |f| %>
+<%= form_with model: adversary do |f| %>
+  <h1><%= adversary.new_record? ? t(".new_heading") : t(".edit_heading") %></h1>
   <% if adversary.errors.any? %>
-    <div class="bg-red-100 text-red-800 p-3 rounded">
-      <ul>
-        <% adversary.errors.full_messages.each do |msg| %>
-          <li><%= msg %></li>
-        <% end %>
-      </ul>
-    </div>
+    <ul class="form-errors" role="alert">
+      <% adversary.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
   <% end %>
 
-  <div class="dh-panel">
-    <h3 class="dh-panel-heading"><%= t(".section_identity") %></h3>
-
-    <div class="mb-4">
-      <label class="block font-semibold mb-1"><%= t(".template_picker_label") %></label>
-      <select class="dh-input" x-model="selectedTemplateId" @change="loadTemplate($event.target.value)">
+  <fieldset id="identity">
+    <h2><%= t(".section_identity") %></h2>
+    <label class="s12"><%= t(".template_picker_label") %>
+      <select x-model="selectedTemplateId" @change="loadTemplate($event.target.value)">
         <option value=""><%= t(".blank_option") %></option>
         <template x-for="(t, index) in templates" :key="index">
           <option :value="index" x-text="templateLabel(t)"></option>
         </template>
       </select>
+    </label>
+    <div class="s12">
+      <%= f.label :name %>
+      <%= f.text_field :name, placeholder: t(".placeholders.name"), "x-model" => "name" %>
     </div>
+    <div class="s4">
+      <%= f.label :tier %>
+      <%= f.select :tier, (1..4), {}, "x-model.number" => "tier" %>
+    </div>
+    <div class="s4">
+      <%= f.label :adversary_type %>
+      <%= f.select :adversary_type, Adversary::TYPES.map { |type| [ t("adversaries.adversary_types.#{type}"), type ] }, {}, "x-model" => "adversary_type" %>
+    </div>
+    <div class="s4">
+      <%= f.label :type_suffix %>
+      <%= f.text_field :type_suffix, placeholder: t(".placeholders.type_suffix"), "x-model" => "type_suffix" %>
+    </div>
+    <div class="s12">
+      <%= f.label :description %>
+      <%= f.text_area :description, rows: 2, placeholder: t(".placeholders.description"), "x-model" => "description" %>
+    </div>
+    <div class="s12">
+      <%= f.label :motives_tactics %>
+      <%= f.text_field :motives_tactics, placeholder: t(".placeholders.motives_tactics"), "x-model" => "motives_tactics" %>
+    </div>
+  </fieldset>
 
-    <div class="mb-4">
-      <%= f.label :name, class: "block font-semibold mb-1" %>
-      <%= f.text_field :name, class: "dh-input", placeholder: t(".placeholders.name"), "x-model" => "name" %>
-    </div>
+  <fieldset id="stats">
+    <h2><%= t(".section_stats") %></h2>
+    <% %i[difficulty hp stress threshold_major threshold_severe].each do |field| %>
+      <div class="s4">
+        <%= f.label field %>
+        <%= f.number_field field, placeholder: t(".placeholders.#{field}"), "x-model.number" => field %>
+      </div>
+    <% end %>
+  </fieldset>
 
-    <div class="flex gap-3 mb-4">
-      <div class="flex-1">
-        <%= f.label :tier, class: "block font-semibold mb-1" %>
-        <%= f.select :tier, (1..4), {}, class: "dh-input", "x-model.number" => "tier" %>
-      </div>
-      <div class="flex-1">
-        <%= f.label :adversary_type, class: "block font-semibold mb-1" %>
-        <%= f.select :adversary_type, Adversary::TYPES.map { |type| [t("adversaries.adversary_types.#{type}"), type] }, {}, class: "dh-input", "x-model" => "adversary_type" %>
-      </div>
-      <div class="flex-1">
-        <%= f.label :type_suffix, class: "block font-semibold mb-1" %>
-        <%= f.text_field :type_suffix, class: "dh-input", placeholder: t(".placeholders.type_suffix"), "x-model" => "type_suffix" %>
-      </div>
+  <fieldset id="attack">
+    <h2><%= t(".section_attack") %></h2>
+    <div class="s6">
+      <%= f.label :attack_name %>
+      <%= f.text_field :attack_name, placeholder: t(".placeholders.attack_name"), "x-model" => "attack_name" %>
     </div>
+    <div class="s6">
+      <%= f.label :atk %>
+      <%= f.number_field :atk, placeholder: t(".placeholders.atk"), "x-model.number" => "atk" %>
+    </div>
+    <div class="s4">
+      <%= f.label :attack_range %>
+      <%= f.select :attack_range, Adversary::RANGES.map { |range| [ t("adversaries.ranges.#{range}"), range ] }, {}, "x-model" => "attack_range" %>
+    </div>
+    <div class="s4">
+      <%= f.label :attack_damage %>
+      <%= f.text_field :attack_damage, placeholder: t(".placeholders.attack_damage"), "x-model" => "attack_damage" %>
+    </div>
+    <div class="s4">
+      <%= f.label :attack_type %>
+      <%= f.select :attack_type,
+            [ [ t(".damage_type_blank_option"), "" ] ] + %w[phy mag phy_mag].map { |type| [ t("adversaries.damage_types.#{type}"), type ] },
+            {}, "x-model" => "attack_type" %>
+    </div>
+  </fieldset>
 
-    <div class="mb-4">
-      <%= f.label :description, class: "block font-semibold mb-1" %>
-      <%= f.text_area :description, rows: 2, class: "dh-input", placeholder: t(".placeholders.description"), "x-model" => "description" %>
-    </div>
-    <div>
-      <%= f.label :motives_tactics, class: "block font-semibold mb-1" %>
-      <%= f.text_field :motives_tactics, class: "dh-input", placeholder: t(".placeholders.motives_tactics"), "x-model" => "motives_tactics" %>
-    </div>
-  </div>
-
-  <div class="dh-panel-alt">
-    <h3 class="dh-panel-heading"><%= t(".section_stats") %></h3>
-    <div class="flex flex-wrap gap-3">
-      <div class="w-24">
-        <%= f.label :difficulty, class: "block font-semibold mb-1" %>
-        <%= f.number_field :difficulty, class: "dh-input", placeholder: t(".placeholders.difficulty"), "x-model.number" => "difficulty" %>
-      </div>
-      <div class="w-24">
-        <%= f.label :hp, class: "block font-semibold mb-1" %>
-        <%= f.number_field :hp, class: "dh-input", placeholder: t(".placeholders.hp"), "x-model.number" => "hp" %>
-      </div>
-      <div class="w-24">
-        <%= f.label :stress, class: "block font-semibold mb-1" %>
-        <%= f.number_field :stress, class: "dh-input", placeholder: t(".placeholders.stress"), "x-model.number" => "stress" %>
-      </div>
-      <div class="w-24">
-        <%= f.label :atk, class: "block font-semibold mb-1" %>
-        <%= f.number_field :atk, class: "dh-input", placeholder: t(".placeholders.atk"), "x-model.number" => "atk" %>
-      </div>
-    </div>
-  </div>
-
-  <div class="dh-panel">
-    <h3 class="dh-panel-heading"><%= t(".section_thresholds") %></h3>
-    <div class="flex flex-wrap gap-3">
-      <div class="w-24">
-        <%= f.label :threshold_major, class: "block font-semibold mb-1" %>
-        <%= f.number_field :threshold_major, class: "dh-input", placeholder: t(".placeholders.threshold_major"), "x-model.number" => "threshold_major" %>
-      </div>
-      <div class="w-24">
-        <%= f.label :threshold_severe, class: "block font-semibold mb-1" %>
-        <%= f.number_field :threshold_severe, class: "dh-input", placeholder: t(".placeholders.threshold_severe"), "x-model.number" => "threshold_severe" %>
-      </div>
-    </div>
-  </div>
-
-  <div class="dh-panel-alt">
-    <h3 class="dh-panel-heading"><%= t(".section_attack") %></h3>
-    <div class="flex flex-wrap gap-3">
-      <div class="flex-1 min-w-[10rem]">
-        <%= f.label :attack_name, class: "block font-semibold mb-1" %>
-        <%= f.text_field :attack_name, class: "dh-input", placeholder: t(".placeholders.attack_name"), "x-model" => "attack_name" %>
-      </div>
-      <div class="flex-1 min-w-[8rem]">
-        <%= f.label :attack_range, class: "block font-semibold mb-1" %>
-        <%= f.select :attack_range, Adversary::RANGES.map { |range| [t("adversaries.ranges.#{range}"), range] }, {}, class: "dh-input", "x-model" => "attack_range" %>
-      </div>
-      <div class="flex-1 min-w-[8rem]">
-        <%= f.label :attack_damage, class: "block font-semibold mb-1" %>
-        <%= f.text_field :attack_damage, class: "dh-input", placeholder: t(".placeholders.attack_damage"), "x-model" => "attack_damage" %>
-      </div>
-      <div class="flex-1 min-w-[8rem]">
-        <%= f.label :attack_type, class: "block font-semibold mb-1" %>
-        <%= f.select :attack_type,
-              [[t(".damage_type_blank_option"), ""]] + %w[phy mag phy_mag].map { |type| [t("adversaries.damage_types.#{type}"), type] },
-              {}, class: "dh-input", "x-model" => "attack_type" %>
-      </div>
-    </div>
-  </div>
-
-  <div class="dh-panel">
-    <h3 class="dh-panel-heading"><%= t(".section_experiences") %></h3>
+  <fieldset id="experiences">
+    <h2><%= t(".section_experiences") %></h2>
     <template x-for="(exp, index) in experiences" :key="index">
-      <div class="flex gap-2 mb-2 items-center">
-        <input type="text" placeholder="<%= t(".experience_name_placeholder") %>" class="dh-input flex-1"
+      <div class="entry-row s12">
+        <input type="text" placeholder="<%= t(".experience_name_placeholder") %>" aria-label="<%= t(".experience_name_placeholder") %>"
           :name="'adversary[experiences][' + index + '][name]'" x-model="exp.name">
-        <input type="number" min="1" step="1" placeholder="+2" class="dh-input w-20"
+        <input type="number" min="1" step="1" placeholder="+2" aria-label="<%= t(".experience_value") %>"
           :name="'adversary[experiences][' + index + '][value]'" x-model.number="exp.value">
-        <button type="button" class="dh-btn text-dh-maroon" @click="removeExperience(index)"><%= t(".remove") %></button>
+        <button type="button" aria-label="<%= t(".remove_experience") %>" @click="removeExperience(index)"><%= t(".remove") %></button>
       </div>
     </template>
-    <button type="button" class="dh-btn" @click="addExperience()"><%= t(".add_experience") %></button>
-  </div>
+    <button type="button" class="add-row" @click="addExperience()"><%= t(".add_experience") %></button>
+  </fieldset>
 
-  <div class="dh-panel-alt">
-    <h3 class="dh-panel-heading"><%= t(".section_features") %></h3>
+  <fieldset id="features">
+    <h2><%= t(".section_features") %></h2>
     <template x-for="(feature, index) in features" :key="index">
-      <div class="border border-dh-ink/20 rounded-md p-3 mb-2" x-show="!feature._destroy">
+      <div class="s12" x-show="!feature._destroy">
         <input type="hidden" :name="'adversary[features_attributes][' + index + '][id]'" :value="feature.id || ''">
         <input type="hidden" :name="'adversary[features_attributes][' + index + '][_destroy]'" :value="feature._destroy ? '1' : '0'">
         <input type="hidden" :name="'adversary[features_attributes][' + index + '][position]'" :value="index">
-        <div class="flex gap-2 mb-1">
-          <input type="text" placeholder="<%= t(".feature_name_placeholder") %>" class="dh-input flex-1"
+        <div class="entry-row">
+          <input type="text" placeholder="<%= t(".feature_name_placeholder") %>" aria-label="<%= t(".feature_name_placeholder") %>"
             :name="'adversary[features_attributes][' + index + '][name]'" x-model="feature.name">
-          <select class="dh-input w-36"
+          <select aria-label="<%= t(".feature_type") %>"
             :name="'adversary[features_attributes][' + index + '][feature_type]'" x-model="feature.feature_type">
             <% Feature::TYPES.each do |type| %>
               <option value="<%= type %>"><%= t("adversaries.feature_types.#{type}") %></option>
             <% end %>
           </select>
-          <button type="button" class="dh-btn text-dh-maroon" @click="removeFeature(index)"><%= t(".remove") %></button>
+          <button type="button" aria-label="<%= t(".remove_feature") %>" @click="removeFeature(index)"><%= t(".remove") %></button>
         </div>
-        <textarea class="dh-input" rows="2"
+        <textarea rows="2" aria-label="<%= t(".feature_description") %>"
           :name="'adversary[features_attributes][' + index + '][description]'" x-model="feature.description"></textarea>
       </div>
     </template>
-    <button type="button" class="dh-btn" @click="addFeature()"><%= t(".add_feature") %></button>
-  </div>
+    <button type="button" class="add-row" @click="addFeature()"><%= t(".add_feature") %></button>
+  </fieldset>
 
-  <div><%= f.submit adversary.new_record? ? t(".create_submit") : t(".update_submit"), class: "dh-btn-gold" %></div>
+  <%= f.button adversary.new_record? ? t(".create_submit") : t(".update_submit"), name: nil, class: "btn" %>
 <% end %>
